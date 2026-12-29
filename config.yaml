@@ -1,0 +1,63 @@
+# Every number the scoring rules use lives here, so we can tune without touching code.
+# "Guess" marks a starting value of ours. Tune those on real cars (Day 7).
+
+# Weights from REQUIREMENTS.md section 3. Each group adds up to 1.
+exterior_weights:
+  paint: 0.30
+  dents: 0.35
+  scratches: 0.35
+
+interior_weights:
+  seats: 0.40
+  dashboard: 0.30
+  cleanliness: 0.30
+
+wear_weights:
+  exterior: 0.45
+  interior: 0.35
+  mileage: 0.20
+
+mileage:
+  max_km: 500000
+  half_score_km: 100000   # mileage score is 50 here
+
+image_quality:
+  min_short_side_px: 640
+  min_blur_variance: 100  # guess
+  min_brightness: 40      # guess. 0 is black, 255 is white
+
+# Points lost for each dent, scratch or crack (guess). Cracks lower the paint score.
+damage_penalty:
+  per_damage: 5           # every damage costs this much
+  per_area_percent: 3     # plus this much for each 1% of the photo it covers
+
+# Points taken off the whole exterior score when this damage is seen on any exterior photo.
+# Each type counts once, however many photos show it (guess).
+exterior_deductions:
+  glass shatter: 20
+  lamp broken: 10
+  tire flat: 10
+
+detector:
+  weights: models/best.pt # our trained model, made on Day 2
+  min_confidence: 0.35    # chosen on the CarDD validation photos. Lower finds more damage but adds false alarms
+
+clip:
+  model: ViT-B-32
+  pretrained: laion2b_s34b_b79k
+
+# Typical service intervals (guess). Real ones vary by car, so check the owner's manual.
+maintenance:
+  due_window: 0.10        # "due" means within 10% of the interval
+  services:
+    - {name: Oil and filter change, every_km: 10000, urgency: Medium, skip_for: [EV]}
+    - {name: Brake pad check, every_km: 40000, urgency: High}
+    - {name: Tyre replacement check, every_km: 50000, urgency: High}
+    - {name: Timing belt check, every_km: 100000, urgency: Critical, skip_for: [EV]}
+
+# Resale mix (guess). REQUIREMENTS.md lists the parts but not the weights.
+resale:
+  weights: {exterior: 0.35, interior: 0.30, low_wear: 0.20, maintenance: 0.15}
+  maintenance_points: {Low: 100, Medium: 75, High: 45, Critical: 15}
+  ready_from: 80
+  minor_prep_from: 55

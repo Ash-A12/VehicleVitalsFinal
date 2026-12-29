@@ -1,0 +1,11 @@
+ultralytics
+opencv-python
+streamlit
+torch
+torchvision
+open_clip_torch
+pyyaml
+pytest
+matplotlib
+ipykernel
+reportlab
